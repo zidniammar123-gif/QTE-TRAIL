@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Strike: Ultimate - 14 QTE Mini-Games</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+        :root {
+            --primary: #00f3ff;
+            --secondary: #ff007f;
+            --accent: #ffe600;
+            --success: #00ff88;
+            --danger: #ff2a55;
+            --bg-dark: #070913;
+            --panel-bg: rgba(15, 22, 42, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.08) 0%, transparent 60%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            max-width: 960px;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, var(--primary), #ffffff, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(0, 243, 255, 0.35);
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #94a3b8;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .menu-card {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 16px;
+            padding: 22px 28px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 243, 255, 0.08);
+            backdrop-filter: blur(10px);
+            width: 100%;
+            max-width: 860px;
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        /* 14+1 Mode Grid */
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-height: 44vh;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 16px;
+        }
+
+        .mode-grid::-webkit-scrollbar { width: 6px; }
+        .mode-grid::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.4); border-radius: 3px; }
+
+        .mode-btn {
+            padding: 9px 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            color: #cbd5e1;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.18s;
+        }
+
+        .mode-btn.full-width {
+            grid-column: span 3;
+            text-align: center;
+            background: rgba(0, 243, 255, 0.08);
+        }
+
+        .mode-btn .m-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #fff;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .mode-btn .m-desc {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            display: block;
+            line-height: 1.2;
+        }
+
+        .mode-btn.active {
+            background: rgba(0, 243, 255, 0.18);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+        }
+
+        .mode-btn.active .m-title { color: var(--primary); }
+
+        .controls-row {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .diff-btn {
+            flex: 1;
+            padding: 10px 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #cbd5e1;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .diff-btn.active {
+            background: rgba(255, 0, 127, 0.22);
+            border-color: var(--secondary);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255, 0, 127, 0.3);
+        }
+
+        .menu-btn {
+            padding: 12px 24px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            background: transparent;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .menu-btn:hover {
+            background: var(--primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        .high-score-badge {
+            margin-top: 12px;
+            font-size: 0.95rem;
+            color: var(--accent);
+            letter-spacing: 1.5px;
+        }
+
+        /* HUD */
+        .hud {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 12px 22px;
+            background: var(--panel-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .hud-item { text-align: center; }
+        .hud-label { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; }
+        .hud-value { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+
+        .lives-container { display: flex; gap: 7px; justify-content: center; margin-top: 4px; }
+        .life-pip {
+            width: 15px; height: 15px; background: var(--secondary);
+            border-radius: 50%; box-shadow: 0 0 10px var(--secondary); transition: all 0.3s;
+        }
+        .life-pip.lost { background: #334155; box-shadow: none; transform: scale(0.8); }
+
+        .mechanic-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: var(--accent);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        /* Arena */
+        .qte-arena {
+            position: relative;
+            width: 440px;
+            height: 310px;
+            background: rgba(15, 22, 42, 0.55);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 4px auto 14px;
+            overflow: hidden;
+        }
+
+        .mechanic-view {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .timer-bar-wrap {
+            width: 280px;
+            height: 9px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 14px;
+        }
+        .timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+        /* 1. Timing Ring */
+        .qte-ring-outer {
+            position: absolute; width: 230px; height: 230px; border-radius: 50%;
+            border: 4px solid var(--primary); box-shadow: 0 0 18px rgba(0, 243, 255, 0.3); pointer-events: none;
+        }
+        .qte-target-zone {
+            position: absolute; width: 110px; height: 110px; border-radius: 50%;
+            border: 3px dashed rgba(0, 255, 136, 0.65); background: rgba(0, 255, 136, 0.06); pointer-events: none;
+        }
+        .qte-key-box {
+            width: 84px; height: 84px; border-radius: 50%; background: rgba(15, 23, 42, 0.95);
+            border: 3px solid #fff; display: flex; justify-content: center; align-items: center;
+            font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900; color: #fff;
+            z-index: 2; cursor: pointer;
+        }
+
+        /* 2. Skill Check */
+        .sc-container { position: relative; width: 230px; height: 230px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .sc-svg { width: 230px; height: 230px; transform: rotate(-90deg); }
+        .sc-needle-pivot { position: absolute; width: 100%; height: 100%; pointer-events: none; }
+        .sc-needle {
+            position: absolute; top: 10px; left: 50%; width: 4px; height: 105px; margin-left: -2px;
+            background: #ff2a55; box-shadow: 0 0 12px #ff2a55; border-radius: 2px; transform-origin: bottom center;
+        }
+        .sc-center-prompt {
+            position: absolute; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; font-weight: 700;
+            background: rgba(15, 23, 42, 0.9); padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* 3. Sequence Combo */
+        .seq-boxes { display: flex; gap: 10px; }
+        .seq-item {
+            width: 54px; height: 54px; border-radius: 10px; background: rgba(15, 23, 42, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3); display: flex; justify-content: center; align-items: center;
+            font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; cursor: pointer;
+        }
+        .seq-item.current { border-color: var(--accent); box-shadow: 0 0 15px rgba(255,230,0,0.5); transform: scale(1.08); color: var(--accent); }
+        .seq-item.done { background: rgba(0,255,136,0.2); border-color: var(--success); color: var(--success); }
+
+        /* 4. Rapid Mash */
+        .mash-btn {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,0,127,0.35), rgba(15,23,42,0.95));
+            border: 4px solid var(--secondary); color: #fff; font-family: 'Orbitron', sans-serif;
+            font-weight: 900; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; margin-bottom: 14px;
+        }
+        .mash-btn:active { transform: scale(0.9); }
+        .mash-progress-wrap { width: 260px; height: 16px; background: rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden; }
+        .mash-progress-fill { height: 100%; width: 25%; background: linear-gradient(90deg, var(--secondary), var(--success)); }
+
+        /* 5. Slider Bar Stop */
+        .slider-track {
+            position: relative; width: 340px; height: 34px; background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3); border-radius: 8px; overflow: hidden; cursor: pointer;
+        }
+        .slider-zone { position: absolute; top: 0; height: 100%; background: rgba(0, 255, 136, 0.35); border-left: 2px solid var(--success); border-right: 2px solid var(--success); }
+        .slider-cursor { position: absolute; top: 0; width: 6px; height: 100%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+
+        /* 6. Hold & Release */
+        .hold-ring-wrap { position: relative; width: 170px; height: 170px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
+        .hold-target { position: absolute; width: 130px; height: 130px; border-radius: 50%; border: 4px dashed var(--success); }
+        .hold-fill { width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 243, 255, 0.45); border: 2px solid var(--primary); pointer-events: none; }
+
+        /* 7. Whack-A-Target */
+        .target-node {
+            position: absolute; width: 66px; height: 66px; border-radius: 50%;
+            background: rgba(255, 0, 127, 0.25); border: 3px solid var(--secondary);
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; color: #fff;
+            cursor: pointer; box-shadow: 0 0 18px var(--secondary);
+        }
+
+        /* 8. Simon Memory */
+        .simon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .simon-pad {
+            width: 85px; height: 85px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.25);
+            display: flex; justify-content: center; align-items: center; font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem; font-weight: 900; cursor: pointer; opacity: 0.55; transition: all 0.12s;
+        }
+        .simon-pad.lit { opacity: 1; transform: scale(1.06); box-shadow: 0 0 22px currentColor; }
+
+        /* 9. Tug of War */
+        .tug-track {
+            position: relative; width: 340px; height: 28px; background: linear-gradient(90deg, rgba(255,42,85,0.4), rgba(15,23,42,0.9), rgba(0,255,136,0.4));
+            border: 2px solid rgba(255,255,255,0.3); border-radius: 14px; overflow: hidden; margin-bottom: 16px;
+        }
+        .tug-marker { position: absolute; top: 0; width: 14px; height: 100%; background: #fff; box-shadow: 0 0 12px #fff; transform: translateX(-50%); }
+
+        /* 10. Reverse / Anti-QTE */
+        .reverse-box {
+            padding: 18px 28px; border-radius: 12px; font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem; font-weight: 900; cursor: pointer; border: 3px solid;
+        }
+
+        /* 11. Math / Logic Flash */
+        .math-eq { font-family: 'Orbitron', sans-serif; font-size: 2.3rem; font-weight: 900; margin-bottom: 18px; color: #fff; }
+        .math-opts { display: flex; gap: 12px; }
+        .math-btn {
+            padding: 12px 22px; background: rgba(0,243,255,0.12); border: 2px solid var(--primary);
+            border-radius: 10px; color: #fff; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+        }
+        .math-btn:hover { background: var(--primary); color: #000; }
+
+        /* 12. Rhythm Beat */
+        .rhythm-lane { display: flex; gap: 18px; align-items: center; }
+        .beat-dot {
+            width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25);
+            display: flex; justify-content: center; align-items: center; font-family: 'Orbitron', sans-serif; font-weight: 900;
+        }
+        .beat-dot.cue { background: var(--accent); color: #000; box-shadow: 0 0 20px var(--accent); transform: scale(1.12); }
+        .beat-dot.hit { background: var(--success); color: #000; border-color: var(--success); }
+
+        /* 13. Dual Sync */
+        .dual-wrap { display: flex; gap: 28px; }
+        .dual-key {
+            width: 84px; height: 84px; border-radius: 14px; border: 3px solid var(--primary);
+            display: flex; justify-content: center; align-items: center; font-family: 'Orbitron', sans-serif;
+            font-size: 2rem; font-weight: 900; cursor: pointer; transition: all 0.1s;
+        }
+        .dual-key.pressed { background: var(--success); border-color: var(--success); color: #000; transform: scale(0.95); }
+
+        /* 14. Balance Beam */
+        .bal-track {
+            position: relative; width: 340px; height: 26px; background: rgba(255,42,85,0.25);
+            border: 2px solid rgba(255,255,255,0.3); border-radius: 13px; overflow: hidden; margin-bottom: 14px;
+        }
+        .bal-safe { position: absolute; left: 30%; width: 40%; height: 100%; background: rgba(0,255,136,0.25); border-left: 2px solid var(--success); border-right: 2px solid var(--success); }
+        .bal-ball { position: absolute; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); transform: translateX(-50%); }
+        .bal-btns { display: flex; gap: 20px; }
+
+        .feedback-text {
+            height: 32px; font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900;
+            letter-spacing: 3px; text-transform: uppercase; opacity: 0; transition: opacity 0.2s, transform 0.2s;
+        }
+        .feedback-text.show { opacity: 1; transform: translateY(-4px); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-6px); }
+        }
+        .shake { animation: shake 0.3s ease-in-out; }
+        .mobile-hint { margin-top: 6px; font-size: 0.88rem; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. MAIN MENU -->
+    <div id="menu-screen" class="screen">
+        <h1 class="game-title">NEON STRIKE</h1>
+        <p class="subtitle">14-in-1 Ultimate QTE Collection</p>
+        
+        <div class="menu-card">
+            <div class="section-label">Pilih Mode Permainan (14 Tipe QTE)</div>
+            <div class="mode-grid">
+                <button class="mode-btn full-width active" data-mode="MIX" onclick="selectMode(this)">
+                    <span class="m-title">⚡ ALL-IN-ONE MIXED ARCADE (14 GAME ACAK)</span>
+                    <span class="m-desc">Mainkan semua 14 mekanik QTE secara bergantian dan acak!</span>
+                </button>
+                <button class="mode-btn" data-mode="SKILLCHECK" onclick="selectMode(this)">
+                    <span class="m-title">1. 🎯 SKILL CHECK</span>
+                    <span class="m-desc">Jarum putar ala Dead by Daylight</span>
+                </button>
+                <button class="mode-btn" data-mode="RING" onclick="selectMode(this)">
+                    <span class="m-title">2. ⭕ TIMING RING</span>
+                    <span class="m-desc">Lingkaran mengecil presisi</span>
+                </button>
+                <button class="mode-btn" data-mode="SEQUENCE" onclick="selectMode(this)">
+                    <span class="m-title">3. ⌨️ COMBO CHAIN</span>
+                    <span class="m-desc">Urutan 4 tombol cepat</span>
+                </button>
+                <button class="mode-btn" data-mode="MASH" onclick="selectMode(this)">
+                    <span class="m-title">4. 🔥 RAPID MASH</span>
+                    <span class="m-desc">Tap SPASI bertubi-tubi</span>
+                </button>
+                <button class="mode-btn" data-mode="SLIDER" onclick="selectMode(this)">
+                    <span class="m-title">5. 📏 LOCKPICK SLIDER</span>
+                    <span class="m-desc">Hentikan kursor di zona hijau</span>
+                </button>
+                <button class="mode-btn" data-mode="HOLD" onclick="selectMode(this)">
+                    <span class="m-title">6. ⏳ HOLD & RELEASE</span>
+                    <span class="m-desc">Tahan tombol lalu lepas pas target</span>
+                </button>
+                <button class="mode-btn" data-mode="WHACK" onclick="selectMode(this)">
+                    <span class="m-title">7. 🎯 REFLEX TARGET</span>
+                    <span class="m-desc">Klik / tekan tombol target muncul</span>
+                </button>
+                <button class="mode-btn" data-mode="SIMON" onclick="selectMode(this)">
+                    <span class="m-title">8. 🧠 MEMORY FLASH</span>
+                    <span class="m-desc">Hafal & ulangi pola 4 warna</span>
+                </button>
+                <button class="mode-btn" data-mode="TUG" onclick="selectMode(this)">
+                    <span class="m-title">9. 💪 TUG OF WAR</span>
+                    <span class="m-desc">Adu tarik kekuatan bar ke kanan</span>
+                </button>
+                <button class="mode-btn" data-mode="REVERSE" onclick="selectMode(this)">
+                    <span class="m-title">10. ⚠️ TRAP / DON'T PRESS</span>
+                    <span class="m-desc">Tekan jika HIJAU, tahan jika MERAH!</span>
+                </button>
+                <button class="mode-btn" data-mode="MATH" onclick="selectMode(this)">
+                    <span class="m-title">11. 🔢 SPEED MATH</span>
+                    <span class="m-desc">Pilih jawaban hitungan kilat (1/2/3)</span>
+                </button>
+                <button class="mode-btn" data-mode="RHYTHM" onclick="selectMode(this)">
+                    <span class="m-title">12. 🎵 RHYTHM ECHO</span>
+                    <span class="m-desc">Ikuti ketukan 4 beat irama</span>
+                </button>
+                <button class="mode-btn" data-mode="DUAL" onclick="selectMode(this)">
+                    <span class="m-title">13. 🤝 DUAL SYNC</span>
+                    <span class="m-desc">Tekan 2 tombol bersamaan (A + L)</span>
+                </button>
+                <button class="mode-btn" data-mode="BALANCE" onclick="selectMode(this)">
+                    <span class="m-title">14. ⚖️ BALANCE BEAM</span>
+                    <span class="m-desc">Jaga bola tetap di tengah (A / D)</span>
+                </button>
+            </div>
+
+            <div class="controls-row">
+                <div class="difficulty-selector">
+                    <button class="diff-btn" data-diff="EASY" onclick="selectDifficulty(this)">EASY</button>
+                    <button class="diff-btn active" data-diff="NORMAL" onclick="selectDifficulty(this)">NORMAL</button>
+                    <button class="diff-btn" data-diff="EXTREME" onclick="selectDifficulty(this)">EXTREME</button>
+                </div>
+                <button class="menu-btn" onclick="startGame()">MULAI GAME</button>
+            </div>
+
+            <div class="high-score-badge">
+                SKOR TERTINGGI: <span id="menu-highscore">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. GAMEPLAY SCREEN -->
+    <div id="game-screen" class="screen hidden">
+        <div class="hud">
+            <div class="hud-item">
+                <div class="hud-label">Skor</div>
+                <div class="hud-value" id="hud-score">0</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-label">Combo</div>
+                <div class="hud-value" id="hud-combo" style="color: var(--accent);">0x</div>
+            </div>
+            <div class="hud-item">
+                <div class="hud-label">Nyawa</div>
+                <div class="lives-container" id="hud-lives">
+                    <div class="life-pip"></div>
+                    <div class="life-pip"></div>
+                    <div class="life-pip"></div>
+                </div>
+            </div>
+            <button class="diff-btn" style="flex:0; padding:8px 14px;" onclick="quitToMenu()">MENU</button>
+        </div>
+
+        <div class="mechanic-badge" id="mechanic-title">SKILL CHECK</div>
+
+        <div class="qte-arena" id="qte-arena">
+            <!-- 1. Ring -->
+            <div id="view-RING" class="mechanic-view hidden">
+                <div class="qte-ring-outer" id="shrinking-ring"></div>
+                <div class="qte-target-zone"></div>
+                <div class="qte-key-box" id="ring-key" onclick="handleRingInput(ringTargetKey)">W</div>
+            </div>
+
+            <!-- 2. Skill Check -->
+            <div id="view-SKILLCHECK" class="mechanic-view hidden">
+                <div class="sc-container" onclick="handleSkillCheckInput()">
+                    <svg class="sc-svg" viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="95" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="18"/>
+                        <circle id="sc-good-arc" cx="120" cy="120" r="95" fill="none" stroke="#ffffff" stroke-width="18" stroke-dasharray="0 600"/>
+                        <circle id="sc-great-arc" cx="120" cy="120" r="95" fill="none" stroke="#ffe600" stroke-width="20" stroke-dasharray="0 600"/>
+                    </svg>
+                    <div class="sc-needle-pivot" id="sc-needle-pivot"><div class="sc-needle"></div></div>
+                    <div class="sc-center-prompt">SPACE</div>
+                </div>
+            </div>
+
+            <!-- 3. Sequence -->
+            <div id="view-SEQUENCE" class="mechanic-view hidden">
+                <div class="seq-boxes" id="seq-boxes"></div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="seq-timer-fill"></div></div>
+            </div>
+
+            <!-- 4. Mash -->
+            <div id="view-MASH" class="mechanic-view hidden">
+                <button class="mash-btn" onclick="handleMashInput()"><span>TAP /</span><span style="font-size:1.5rem;color:var(--accent);">SPACE</span></button>
+                <div class="mash-progress-wrap"><div class="mash-progress-fill" id="mash-fill"></div></div>
+                <div class="timer-bar-wrap" style="height:6px;"><div class="timer-bar-fill" id="mash-timer-fill" style="background:var(--danger);"></div></div>
+            </div>
+
+            <!-- 5. Slider -->
+            <div id="view-SLIDER" class="mechanic-view hidden">
+                <div class="slider-track" onclick="handleSliderInput()">
+                    <div class="slider-zone" id="slider-zone"></div>
+                    <div class="slider-cursor" id="slider-cursor"></div>
+                </div>
+                <div style="margin-top:16px; font-family:'Orbitron'; font-size:0.9rem; color:#cbd5e1;">TEKAN SPACE / TAP SAAT DI ZONA HIJAU</div>
+            </div>
+
+            <!-- 6. Hold & Release -->
+            <div id="view-HOLD" class="mechanic-view hidden">
+                <div class="hold-ring-wrap" id="hold-area">
+                    <div class="hold-target"></div>
+                    <div class="hold-fill" id="hold-fill"></div>
+                </div>
+                <div style="margin-top:12px; font-family:'Orbitron'; font-size:0.9rem; color:var(--accent);">TAHAN SPACE / TEKAN & LEPAS SAAT PAS GARIS</div>
+            </div>
+
+            <!-- 7. Whack Target -->
+            <div id="view-WHACK" class="mechanic-view hidden" id="whack-container"></div>
+
+            <!-- 8. Simon Memory -->
+            <div id="view-SIMON" class="mechanic-view hidden">
+                <div class="simon-grid">
+                    <div class="simon-pad" id="simon-0" style="color:#00f3ff; background:rgba(0,243,255,0.25);" onclick="handleSimonClick(0)">1</div>
+                    <div class="simon-pad" id="simon-1" style="color:#ff007f; background:rgba(255,0,127,0.25);" onclick="handleSimonClick(1)">2</div>
+                    <div class="simon-pad" id="simon-2" style="color:#ffe600; background:rgba(255,230,0,0.25);" onclick="handleSimonClick(2)">3</div>
+                    <div class="simon-pad" id="simon-3" style="color:#00ff88; background:rgba(0,255,136,0.25);" onclick="handleSimonClick(3)">4</div>
+                </div>
+                <div id="simon-status" style="margin-top:14px; font-family:'Orbitron'; font-size:0.9rem; color:var(--accent);">PERHATIKAN POLA...</div>
+            </div>
+
+            <!-- 9. Tug of War -->
+            <div id="view-TUG" class="mechanic-view hidden">
+                <div class="tug-track"><div class="tug-marker" id="tug-marker" style="left:45%;"></div></div>
+                <button class="menu-btn" style="width:200px;" onclick="handleTugInput()">TARIK! (SPACE)</button>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="tug-timer-fill"></div></div>
+            </div>
+
+            <!-- 10. Reverse / Anti-QTE -->
+            <div id="view-REVERSE" class="mechanic-view hidden">
+                <div class="reverse-box" id="reverse-box" onclick="handleReverseInput()">TEKAN SEKARANG!</div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="reverse-timer-fill"></div></div>
+            </div>
+
+            <!-- 11. Math Flash -->
+            <div id="view-MATH" class="mechanic-view hidden">
+                <div class="math-eq" id="math-eq">7 + 8 = ?</div>
+                <div class="math-opts" id="math-opts"></div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="math-timer-fill"></div></div>
+            </div>
+
+            <!-- 12. Rhythm Beat -->
+            <div id="view-RHYTHM" class="mechanic-view hidden">
+                <div class="rhythm-lane" id="rhythm-lane">
+                    <div class="beat-dot" id="beat-0">1</div>
+                    <div class="beat-dot" id="beat-1">2</div>
+                    <div class="beat-dot" id="beat-2">3</div>
+                    <div class="beat-dot" id="beat-3">4</div>
+                </div>
+                <div id="rhythm-status" style="margin-top:18px; font-family:'Orbitron'; font-size:0.95rem; color:var(--accent);">DENGARKAN KETUKAN...</div>
+                <button class="menu-btn" style="margin-top:12px; padding:8px 20px;" onclick="handleRhythmInput()">TAP BEAT (SPACE)</button>
+            </div>
+
+            <!-- 13. Dual Sync -->
+            <div id="view-DUAL" class="mechanic-view hidden">
+                <div class="dual-wrap">
+                    <div class="dual-key" id="dual-left" onclick="triggerDualClick('A')">A</div>
+                    <div class="dual-key" id="dual-right" onclick="triggerDualClick('L')">L</div>
+                </div>
+                <div style="margin-top:14px; font-family:'Orbitron'; font-size:0.88rem; color:#cbd5e1;">TEKAN A & L BERSAMAAN!</div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="dual-timer-fill"></div></div>
+            </div>
+
+            <!-- 14. Balance Beam -->
+            <div id="view-BALANCE" class="mechanic-view hidden">
+                <div class="bal-track">
+                    <div class="bal-safe"></div>
+                    <div class="bal-ball" id="bal-ball" style="left:50%;"></div>
+                </div>
+                <div class="bal-btns">
+                    <button class="diff-btn" style="padding:10px 22px;" onclick="nudgeBalance(-12)">◀ KIRI (A)</button>
+                    <button class="diff-btn" style="padding:10px 22px;" onclick="nudgeBalance(12)">KANAN (D) ▶</button>
+                </div>
+                <div class="timer-bar-wrap"><div class="timer-bar-fill" id="bal-timer-fill" style="background:var(--success);"></div></div>
+            </div>
+        </div>
+
+        <div class="feedback-text" id="feedback-text">GREAT!</div>
+        <div class="mobile-hint" id="control-hint">Gunakan keyboard atau klik/tap langsung di layar</div>
+    </div>
+
+    <!-- 3. GAME OVER -->
+    <div id="gameover-screen" class="screen hidden">
+        <h2 class="game-title" style="font-size: 2.8rem; background: linear-gradient(90deg, var(--danger), #ff8a00); -webkit-background-clip: text;">GAME OVER</h2>
+        <p class="subtitle" id="gameover-reason">Gagal Melakukan QTE!</p>
+        
+        <div class="menu-card" style="max-width:440px;">
+            <div style="margin-bottom: 14px;">
+                <div class="hud-label">Skor Akhir</div>
+                <div class="hud-value" id="final-score" style="font-size: 2.6rem;">0</div>
+            </div>
+            <div style="margin-bottom: 22px;">
+                <div class="hud-label">Combo Maksimal</div>
+                <div class="hud-value" id="final-combo" style="font-size: 1.3rem; color: var(--accent);">0x</div>
+            </div>
+            <button class="menu-btn" style="width:100%; margin-bottom:10px;" onclick="startGame()">MAIN LAGI</button>
+            <button class="menu-btn" style="width:100%; border-color:rgba(255,255,255,0.3);" onclick="showScreen('menu-screen')">MENU UTAMA</button>
+        </div>
+    </div>
+
+    <script>
+        const MECHANICS_POOL = [
+            'SKILLCHECK', 'RING', 'SEQUENCE', 'MASH', 'SLIDER',
+            'HOLD', 'WHACK', 'SIMON', 'TUG', 'REVERSE',
+            'MATH', 'RHYTHM', 'DUAL', 'BALANCE'
+        ];
+        const ALL_KEYS = ['W', 'A', 'S', 'D', 'Q', 'E'];
+        const DIFF_CONFIG = {
+            EASY:    { speedMult: 0.78, scGood: 55, scGreat: 18, mashGain: 14, mashDecay: 13 },
+            NORMAL:  { speedMult: 1.00, scGood: 42, scGreat: 13, mashGain: 11, mashDecay: 18 },
+            EXTREME: { speedMult: 1.30, scGood: 30, scGreat: 9,  mashGain: 8,  mashDecay: 24 }
+        };
+
+        let selectedMode = 'MIX';
+        let selectedDiff = 'NORMAL';
+        let score = 0, combo = 0, maxCombo = 0, lives = 3;
+        let highScore = localStorage.getItem('neonStrike14High') || 0;
+
+        let isPlaying = false;
+        let currentMechanic = '';
+        let roundProcessed = false;
+        let animFrameId = null;
+        let activeTimeouts = [];
+        let roundStartTime = 0, lastFrameTime = 0;
+
+        // Audio
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration, vol = 0.09) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        document.getElementById('menu-highscore').textContent = highScore;
+
+        function clearTimers() {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            activeTimeouts.forEach(t => clearTimeout(t));
+            activeTimeouts = [];
+        }
+
+        function addTimer(fn, ms) {
+            const id = setTimeout(fn, ms);
+            activeTimeouts.push(id);
+            return id;
+        }
+
+        function selectMode(btn) {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedMode = btn.getAttribute('data-mode');
+            playTone(480, 'sine', 0.07, 0.05);
+        }
+
+        function selectDifficulty(btn) {
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedDiff = btn.getAttribute('data-diff');
+            playTone(540, 'sine', 0.07, 0.05);
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function quitToMenu() {
+            isPlaying = false;
+            clearTimers();
+            showScreen('menu-screen');
+        }
+
+        function startGame() {
+            score = 0; combo = 0; maxCombo = 0; lives = 3;
+            isPlaying = true;
+            updateHUD();
+            showScreen('game-screen');
+            addTimer(nextRound, 300);
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('hud-combo').textContent = combo + 'x';
+            document.querySelectorAll('.life-pip').forEach((pip, i) => pip.classList.toggle('lost', i >= lives));
+        }
+
+        function showFeedback(text, color) {
+            const fb = document.getElementById('feedback-text');
+            fb.textContent = text;
+            fb.style.color = color;
+            fb.style.textShadow = `0 0 14px ${color}`;
+            fb.classList.remove('show');
+            void fb.offsetWidth;
+            fb.classList.add('show');
+        }
+
+        function nextRound() {
+            if (!isPlaying) return;
+            roundProcessed = false;
+            clearTimers();
+            document.querySelectorAll('.mechanic-view').forEach(v => v.classList.add('hidden'));
+
+            currentMechanic = selectedMode === 'MIX'
+                ? MECHANICS_POOL[Math.floor(Math.random() * MECHANICS_POOL.length)]
+                : selectedMode;
+
+            const cfg = DIFF_CONFIG[selectedDiff];
+            const effSpeed = cfg.speedMult + Math.min(0.35, combo * 0.012);
+
+            document.getElementById('view-' + currentMechanic).classList.remove('hidden');
+
+            switch (currentMechanic) {
+                case 'RING':       setupRing(effSpeed); break;
+                case 'SKILLCHECK': setupSkillCheck(cfg, effSpeed); break;
+                case 'SEQUENCE':   setupSequence(effSpeed); break;
+                case 'MASH':       setupMash(effSpeed); break;
+                case 'SLIDER':     setupSlider(effSpeed); break;
+                case 'HOLD':       setupHold(effSpeed); break;
+                case 'WHACK':      setupWhack(effSpeed); break;
+                case 'SIMON':      setupSimon(effSpeed); break;
+                case 'TUG':        setupTug(effSpeed); break;
+                case 'REVERSE':    setupReverse(effSpeed); break;
+                case 'MATH':       setupMath(effSpeed); break;
+                case 'RHYTHM':     setupRhythm(effSpeed); break;
+                case 'DUAL':       setupDual(effSpeed); break;
+                case 'BALANCE':    setupBalance(effSpeed); break;
+            }
+        }
+
+        /* 1. TIMING RING */
+        let ringTargetKey = 'W', ringDuration = 1200;
+        function setupRing(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '1. TIMING RING';
+            document.getElementById('control-hint').textContent = 'Tekan huruf yang muncul tepat saat lingkaran masuk zona hijau';
+            ringTargetKey = ALL_KEYS[Math.floor(Math.random() * ALL_KEYS.length)];
+            document.getElementById('ring-key').textContent = ringTargetKey;
+            ringDuration = Math.max(620, 1250 / effSpeed);
+            roundStartTime = performance.now();
+            animFrameId = requestAnimationFrame(loopRing);
+        }
+        function loopRing(now) {
+            if (!isPlaying || roundProcessed) return;
+            const p = (now - roundStartTime) / ringDuration;
+            const size = 230 - (p * 160);
+            const r = document.getElementById('shrinking-ring');
+            r.style.width = `${Math.max(70, size)}px`; r.style.height = `${Math.max(70, size)}px`;
+            r.style.borderColor = (size <= 116 && size >= 76) ? 'var(--success)' : 'var(--primary)';
+            if (p >= 1) handleFail('TERLAMBAT!'); else animFrameId = requestAnimationFrame(loopRing);
+        }
+        function handleRingInput(key) {
+            if (roundProcessed) return;
+            if (key !== ringTargetKey) return handleFail('TOMBOL SALAH!');
+            const size = 230 - (((performance.now() - roundStartTime) / ringDuration) * 160);
+            if (size <= 118 && size >= 74) handleSuccess('PERFECT!', 150, 'var(--success)');
+            else if (size <= 155) handleSuccess('GOOD!', 100, 'var(--primary)');
+            else handleFail('TERLALU CEPAT!');
+        }
+
+        /* 2. SKILL CHECK */
+        let scAngle = 0, scSpeed = 230, scGoodStart = 120, scGoodEnd = 165, scGreatEnd = 135;
+        function setupSkillCheck(cfg, effSpeed) {
+            document.getElementById('mechanic-title').textContent = '2. SKILL CHECK';
+            document.getElementById('control-hint').textContent = 'Tekan SPACE atau tap lingkaran saat jarum di zona putih/kuning';
+            scAngle = 0; scSpeed = 230 * effSpeed;
+            scGoodStart = 110 + Math.floor(Math.random() * 160);
+            scGoodEnd = scGoodStart + cfg.scGood;
+            scGreatEnd = scGoodStart + cfg.scGreat;
+            const circ = 2 * Math.PI * 95;
+            const goodArc = document.getElementById('sc-good-arc');
+            goodArc.style.strokeDasharray = `${(cfg.scGood / 360) * circ} ${circ}`;
+            goodArc.style.transform = `rotate(${scGoodStart}deg)`; goodArc.style.transformOrigin = '120px 120px';
+            const greatArc = document.getElementById('sc-great-arc');
+            greatArc.style.strokeDasharray = `${(cfg.scGreat / 360) * circ} ${circ}`;
+            greatArc.style.transform = `rotate(${scGoodStart}deg)`; greatArc.style.transformOrigin = '120px 120px';
+            lastFrameTime = performance.now();
+            animFrameId = requestAnimationFrame(loopSC);
+        }
+        function loopSC(now) {
+            if (!isPlaying || roundProcessed) return;
+            const dt = (now - lastFrameTime) / 1000; lastFrameTime = now;
+            scAngle += scSpeed * dt;
+            document.getElementById('sc-needle-pivot').style.transform = `rotate(${scAngle}deg)`;
+            if (scAngle >= 360) handleFail('SKILL CHECK MISS!'); else animFrameId = requestAnimationFrame(loopSC);
+        }
+        function handleSkillCheckInput() {
+            if (roundProcessed) return;
+            if (scAngle >= scGoodStart - 4 && scAngle <= scGreatEnd + 3) handleSuccess('GREAT CHECK!', 200, 'var(--accent)');
+            else if (scAngle >= scGoodStart - 4 && scAngle <= scGoodEnd + 4) handleSuccess('GOOD CHECK!', 120, 'var(--success)');
+            else handleFail('MELESET!');
+        }
+
+        /* 3. SEQUENCE COMBO */
+        let seqList = [], seqIndex = 0, seqDuration = 2600;
+        function setupSequence(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '3. COMBO CHAIN';
+            document.getElementById('control-hint').textContent = 'Tekan urutan 4 tombol dari kiri ke kanan';
+            seqList = []; seqIndex = 0;
+            const box = document.getElementById('seq-boxes'); box.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const k = ALL_KEYS[Math.floor(Math.random() * ALL_KEYS.length)];
+                seqList.push(k);
+                const d = document.createElement('div');
+                d.className = 'seq-item' + (i === 0 ? ' current' : '');
+                d.textContent = k; d.onclick = () => handleSequenceInput(k);
+                box.appendChild(d);
+            }
+            seqDuration = Math.max(1400, 2700 / effSpeed);
+            roundStartTime = performance.now();
+            animFrameId = requestAnimationFrame(loopSeq);
+        }
+        function loopSeq(now) {
+            if (!isPlaying || roundProcessed) return;
+            const p = (now - roundStartTime) / seqDuration;
+            document.getElementById('seq-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (p >= 1) handleFail('WAKTU HABIS!'); else animFrameId = requestAnimationFrame(loopSeq);
+        }
+        function handleSequenceInput(k) {
+            if (roundProcessed) return;
+            if (k === seqList[seqIndex]) {
+                playTone(520 + seqIndex * 100, 'sine', 0.08);
+                const items = document.querySelectorAll('.seq-item');
+                items[seqIndex].classList.remove('current'); items[seqIndex].classList.add('done');
+                seqIndex++;
+                if (seqIndex >= seqList.length) handleSuccess('COMBO COMPLETE!', 180, 'var(--success)');
+                else items[seqIndex].classList.add('current');
+            } else handleFail('URUTAN SALAH!');
+        }
+
+        /* 4. RAPID MASH */
+        let mashVal = 25, mashDur = 2800;
+        function setupMash(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '4. RAPID MASH';
+            document.getElementById('control-hint').textContent = 'Tekan SPASI atau tap tombol layar bertubi-tubi!';
+            mashVal = 25; document.getElementById('mash-fill').style.width = '25%';
+            mashDur = Math.max(1800, 2900 / effSpeed);
+            roundStartTime = performance.now(); lastFrameTime = roundStartTime;
+            animFrameId = requestAnimationFrame(loopMash);
+        }
+        function loopMash(now) {
+            if (!isPlaying || roundProcessed) return;
+            const dt = (now - lastFrameTime) / 1000; lastFrameTime = now;
+            mashVal = Math.max(0, mashVal - DIFF_CONFIG[selectedDiff].mashDecay * dt);
+            document.getElementById('mash-fill').style.width = mashVal + '%';
+            const p = (now - roundStartTime) / mashDur;
+            document.getElementById('mash-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (p >= 1) handleFail('KURANG CEPAT!'); else animFrameId = requestAnimationFrame(loopMash);
+        }
+        function handleMashInput() {
+            if (roundProcessed) return;
+            mashVal = Math.min(100, mashVal + DIFF_CONFIG[selectedDiff].mashGain);
+            document.getElementById('mash-fill').style.width = mashVal + '%';
+            playTone(350 + mashVal * 4, 'triangle', 0.05, 0.06);
+            if (mashVal >= 100) handleSuccess('POWER MAX!', 160, 'var(--success)');
+        }
+
+        /* 5. LOCKPICK SLIDER */
+        let sliderPos = 0, sliderDir = 1, sliderSpeed = 120, sliderZoneStart = 40, sliderZoneWidth = 22;
+        function setupSlider(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '5. LOCKPICK SLIDER';
+            document.getElementById('control-hint').textContent = 'Tekan SPACE atau tap bar saat garis kuning masuk kotak hijau';
+            sliderPos = 0; sliderDir = 1;
+            sliderSpeed = 115 * effSpeed;
+            sliderZoneWidth = Math.max(14, 26 / effSpeed);
+            sliderZoneStart = 20 + Math.floor(Math.random() * (75 - sliderZoneWidth));
+            const z = document.getElementById('slider-zone');
+            z.style.left = sliderZoneStart + '%'; z.style.width = sliderZoneWidth + '%';
+            lastFrameTime = performance.now();
+            animFrameId = requestAnimationFrame(loopSlider);
+        }
+        function loopSlider(now) {
+            if (!isPlaying || roundProcessed) return;
+            const dt = (now - lastFrameTime) / 1000; lastFrameTime = now;
+            sliderPos += sliderDir * sliderSpeed * dt;
+            if (sliderPos >= 98) { sliderPos = 98; sliderDir = -1; }
+            if (sliderPos <= 0)  { sliderPos = 0;  sliderDir = 1; }
+            document.getElementById('slider-cursor').style.left = sliderPos + '%';
+            animFrameId = requestAnimationFrame(loopSlider);
+        }
+        function handleSliderInput() {
+            if (roundProcessed) return;
+            if (sliderPos >= sliderZoneStart - 2 && sliderPos <= sliderZoneStart + sliderZoneWidth + 2) {
+                handleSuccess('UNLOCKED!', 150, 'var(--success)');
+            } else handleFail('KUNCI PATAH!');
+        }
+
+        /* 6. HOLD & RELEASE */
+        let isHolding = false, holdProgress = 0, holdSpeed = 75;
+        function setupHold(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '6. HOLD & RELEASE';
+            document.getElementById('control-hint').textContent = 'Tahan SPACE (atau tahan klik/sentuh) lalu lepas saat lingkaran pas garis putus-putus';
+            isHolding = false; holdProgress = 0; holdSpeed = 72 * effSpeed;
+            const fill = document.getElementById('hold-fill');
+            fill.style.width = '30px'; fill.style.height = '30px';
+            const area = document.getElementById('hold-area');
+            area.onmousedown = area.ontouchstart = (e) => { e.preventDefault(); startHold(); };
+            area.onmouseup = area.ontouchend = (e) => { e.preventDefault(); releaseHold(); };
+            lastFrameTime = performance.now();
+            animFrameId = requestAnimationFrame(loopHold);
+        }
+        function startHold() { if (!roundProcessed && currentMechanic === 'HOLD') isHolding = true; }
+        function releaseHold() {
+            if (roundProcessed || currentMechanic !== 'HOLD' || !isHolding) return;
+            isHolding = false;
+            // Target size is 130px (progress ~70-85%)
+            const size = 30 + (holdProgress * 1.3);
+            if (size >= 114 && size <= 146) handleSuccess('CHARGED PERFECT!', 170, 'var(--success)');
+            else if (size < 114) handleFail('TERLALU CEPAT DILEPAS!');
+            else handleFail('OVERCHARGE!');
+        }
+        function loopHold(now) {
+            if (!isPlaying || roundProcessed) return;
+            const dt = (now - lastFrameTime) / 1000; lastFrameTime = now;
+            if (isHolding) {
+                holdProgress += holdSpeed * dt;
+                const size = 30 + (holdProgress * 1.3);
+                const fill = document.getElementById('hold-fill');
+                fill.style.width = size + 'px'; fill.style.height = size + 'px';
+                if (size > 165) handleFail('MELEDAK / OVERCHARGE!');
+            }
+            animFrameId = requestAnimationFrame(loopHold);
+        }
+
+        /* 7. REFLEX WHACK TARGET */
+        let whackKeysLeft = [], whackDuration = 2800;
+        function setupWhack(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '7. REFLEX TARGETS';
+            document.getElementById('control-hint').textContent = 'Tekan huruf atau klik semua target neon sebelum waktu habis!';
+            const container = document.getElementById('view-WHACK');
+            container.innerHTML = '';
+            whackKeysLeft = [];
+            const chosen = [...ALL_KEYS].sort(() => 0.5 - Math.random()).slice(0, 3);
+            const coords = [
+                { top: '35px', left: '65px' },
+                { top: '165px', left: '190px' },
+                { top: '55px', left: '305px' }
+            ];
+            chosen.forEach((k, idx) => {
+                whackKeysLeft.push(k);
+                const btn = document.createElement('div');
+                btn.className = 'target-node';
+                btn.id = 'whack-' + k;
+                btn.textContent = k;
+                btn.style.top = coords[idx].top;
+                btn.style.left = coords[idx].left;
+                btn.onclick = () => handleWhackInput(k);
+                container.appendChild(btn);
+            });
+            whackDuration = Math.max(1600, 2900 / effSpeed);
+            roundStartTime = performance.now();
+            animFrameId = requestAnimationFrame(loopWhack);
+        }
+        function loopWhack(now) {
+            if (!isPlaying || roundProcessed) return;
+            if (now - roundStartTime >= whackDuration) handleFail('TARGET KABUR!');
+            else animFrameId = requestAnimationFrame(loopWhack);
+        }
+        function handleWhackInput(k) {
+            if (roundProcessed) return;
+            const idx = whackKeysLeft.indexOf(k);
+            if (idx !== -1) {
+                whackKeysLeft.splice(idx, 1);
+                const el = document.getElementById('whack-' + k);
+                if (el) el.remove();
+                playTone(720, 'sine', 0.08);
+                if (whackKeysLeft.length === 0) handleSuccess('ALL TARGETS HIT!', 180, 'var(--success)');
+            } else handleFail('SALAH TARGET!');
+        }
+
+        /* 8. SIMON MEMORY FLASH */
+        let simonSeq = [], simonInputIdx = 0, simonLock = true;
+        function setupSimon(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '8. MEMORY FLASH';
+            document.getElementById('control-hint').textContent = 'Hafalkan urutan lampu lalu tekan angka 1-4 atau klik kotaknya';
+            simonSeq = [0,1,2,3].map(() => Math.floor(Math.random() * 4));
+            simonInputIdx = 0; simonLock = true;
+            document.getElementById('simon-status').textContent = 'PERHATIKAN POLA...';
+            const stepMs = Math.max(320, 520 / effSpeed);
+            simonSeq.forEach((padIdx, i) => {
+                addTimer(() => {
+                    const pad = document.getElementById('simon-' + padIdx);
+                    pad.classList.add('lit');
+                    playTone(400 + padIdx * 120, 'sine', 0.18);
+                    addTimer(() => pad.classList.remove('lit'), stepMs * 0.6);
+                }, 350 + i * stepMs);
+            });
+            addTimer(() => {
+                simonLock = false;
+                document.getElementById('simon-status').textContent = 'GILIRANMU! (1-4)';
+            }, 350 + simonSeq.length * stepMs);
+        }
+        function handleSimonClick(idx) {
+            if (roundProcessed || simonLock) return;
+            const pad = document.getElementById('simon-' + idx);
+            pad.classList.add('lit');
+            playTone(400 + idx * 120, 'sine', 0.1);
+            addTimer(() => pad.classList.remove('lit'), 140);
+            if (idx === simonSeq[simonInputIdx]) {
+                simonInputIdx++;
+                if (simonInputIdx >= simonSeq.length) handleSuccess('MEMORY PERFECT!', 200, 'var(--success)');
+            } else handleFail('POLA SALAH!');
+        }
+
+        /* 9. TUG OF WAR */
+        let tugPos = 45, tugDur = 3000, tugPullBack = 24;
+        function setupTug(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '9. TUG OF WAR';
+            document.getElementById('control-hint').textContent = 'Spam SPACE / klik TARIK untuk mendorong garis putih ke ujung kanan!';
+            tugPos = 45; tugPullBack = 22 * effSpeed;
+            tugDur = Math.max(2200, 3400 / effSpeed);
+            roundStartTime = performance.now(); lastFrameTime = roundStartTime;
+            animFrameId = requestAnimationFrame(loopTug);
+        }
+        function loopTug(now) {
+            if (!isPlaying || roundProcessed) return;
+            const dt = (now - lastFrameTime) / 1000; lastFrameTime = now;
+            tugPos -= tugPullBack * dt;
+            document.getElementById('tug-marker').style.left = Math.max(0, tugPos) + '%';
+            const p = (now - roundStartTime) / tugDur;
+            document.getElementById('tug-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (tugPos <= 2 || p >= 1) handleFail('KALAH TARIK!');
+            else animFrameId = requestAnimationFrame(loopTug);
+        }
+        function handleTugInput() {
+            if (roundProcessed) return;
+            tugPos += DIFF_CONFIG[selectedDiff].mashGain * 0.95;
+            document.getElementById('tug-marker').style.left = Math.min(100, tugPos) + '%';
+            playTone(300 + tugPos * 4, 'square', 0.05, 0.05);
+            if (tugPos >= 96) handleSuccess('DOMINATED!', 170, 'var(--success)');
+        }
+
+        /* 10. TRAP / ANTI-QTE */
+        let isTrapRed = false, reverseDur = 1400;
+        function setupReverse(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '10. TRAP REFLEX';
+            document.getElementById('control-hint').textContent = 'Hanya tekan SPACE jika HIJAU! Jika MERAH, diam saja!';
+            isTrapRed = Math.random() < 0.45;
+            const box = document.getElementById('reverse-box');
+            if (isTrapRed) {
+                box.textContent = 'JANGAN TEKAN!';
+                box.style.borderColor = 'var(--danger)'; box.style.color = 'var(--danger)';
+                box.style.background = 'rgba(255,42,85,0.15)';
+            } else {
+                box.textContent = 'TEKAN SPACE!';
+                box.style.borderColor = 'var(--success)'; box.style.color = 'var(--success)';
+                box.style.background = 'rgba(0,255,136,0.15)';
+            }
+            reverseDur = Math.max(950, 1500 / effSpeed);
+            roundStartTime = performance.now();
+            animFrameId = requestAnimationFrame(loopReverse);
+        }
+        function loopReverse(now) {
+            if (!isPlaying || roundProcessed) return;
+            const p = (now - roundStartTime) / reverseDur;
+            document.getElementById('reverse-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (p >= 1) {
+                if (isTrapRed) handleSuccess('GOOD DISCIPLINE!', 160, 'var(--success)');
+                else handleFail('TERLAMBAT MENEKAN!');
+            } else animFrameId = requestAnimationFrame(loopReverse);
+        }
+        function handleReverseInput() {
+            if (roundProcessed) return;
+            if (isTrapRed) handleFail('KENA JEBAKAN!');
+            else handleSuccess('FAST REFLEX!', 150, 'var(--success)');
+        }
+
+        /* 11. SPEED MATH */
+        let mathCorrectIdx = 0, mathDur = 2800;
+        function setupMath(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '11. SPEED MATH';
+            document.getElementById('control-hint').textContent = 'Tekan tombol angka 1, 2, atau 3 (atau klik jawaban yang benar)';
+            const a = 3 + Math.floor(Math.random() * 12);
+            const b = 2 + Math.floor(Math.random() * 11);
+            const ans = a + b;
+            document.getElementById('math-eq').textContent = `${a} + ${b} = ?`;
+            const choices = [ans, ans + 2, ans - 1].sort(() => 0.5 - Math.random());
+            mathCorrectIdx = choices.indexOf(ans);
+            const optsDiv = document.getElementById('math-opts'); optsDiv.innerHTML = '';
+            choices.forEach((val, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'math-btn';
+                btn.textContent = `[${i+1}] ${val}`;
+                btn.onclick = () => handleMathInput(i);
+                optsDiv.appendChild(btn);
+            });
+            mathDur = Math.max(1700, 2900 / effSpeed);
+            roundStartTime = performance.now();
+            animFrameId = requestAnimationFrame(loopMath);
+        }
+        function loopMath(now) {
+            if (!isPlaying || roundProcessed) return;
+            const p = (now - roundStartTime) / mathDur;
+            document.getElementById('math-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (p >= 1) handleFail('WAKTU HABIS!'); else animFrameId = requestAnimationFrame(loopMath);
+        }
+        function handleMathInput(idx) {
+            if (roundProcessed) return;
+            if (idx === mathCorrectIdx) handleSuccess('GENIUS!', 170, 'var(--success)');
+            else handleFail('JAWABAN SALAH!');
+        }
+
+        /* 12. RHYTHM ECHO */
+        let rhythmStep = 0, rhythmReady = false, rhythmBeatMs = 450, rhythmStartBeat = 0;
+        function setupRhythm(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '12. RHYTHM ECHO';
+            document.getElementById('control-hint').textContent = 'Dengarkan 4 ketukan, lalu ulangi 4 ketukan SPACE dengan tempo sama!';
+            rhythmStep = 0; rhythmReady = false;
+            rhythmBeatMs = Math.max(300, 480 / effSpeed);
+            document.getElementById('rhythm-status').textContent = 'DENGARKAN KETUKAN...';
+            for (let i = 0; i < 4; i++) {
+                const d = document.getElementById('beat-' + i);
+                d.className = 'beat-dot';
+                addTimer(() => {
+                    d.classList.add('cue');
+                    playTone(600, 'triangle', 0.12);
+                    addTimer(() => d.classList.remove('cue'), rhythmBeatMs * 0.5);
+                }, 300 + i * rhythmBeatMs);
+            }
+            addTimer(() => {
+                rhythmReady = true;
+                rhythmStartBeat = performance.now();
+                document.getElementById('rhythm-status').textContent = 'GILIRANMU! TAP 4X!';
+            }, 300 + 4 * rhythmBeatMs);
+        }
+        function handleRhythmInput() {
+            if (roundProcessed || !rhythmReady) return;
+            const d = document.getElementById('beat-' + rhythmStep);
+            d.classList.add('hit');
+            playTone(820, 'triangle', 0.1);
+            rhythmStep++;
+            if (rhythmStep >= 4) handleSuccess('ON THE BEAT!', 180, 'var(--success)');
+        }
+
+        /* 13. DUAL SYNC */
+        let dualA = false, dualL = false, dualDur = 1800;
+        function setupDual(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '13. DUAL SYNC';
+            document.getElementById('control-hint').textContent = 'Tekan tombol A dan L secara bersamaan!';
+            dualA = false; dualL = false;
+            document.getElementById('dual-left').classList.remove('pressed');
+            document.getElementById('dual-right').classList.remove('pressed');
+            dualDur = Math.max(1100, 1900 / effSpeed);
+            roundStartTime = performance.now();
+            animFrameId = requestAnimationFrame(loopDual);
+        }
+        function loopDual(now) {
+            if (!isPlaying || roundProcessed) return;
+            const p = (now - roundStartTime) / dualDur;
+            document.getElementById('dual-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (p >= 1) handleFail('KURANG KOMPAK!'); else animFrameId = requestAnimationFrame(loopDual);
+        }
+        function triggerDualClick(side) {
+            if (roundProcessed) return;
+            if (side === 'A') { dualA = true; document.getElementById('dual-left').classList.add('pressed'); }
+            if (side === 'L') { dualL = true; document.getElementById('dual-right').classList.add('pressed'); }
+            if (dualA && dualL) handleSuccess('SYNCED!', 160, 'var(--success)');
+        }
+
+        /* 14. BALANCE BEAM */
+        let balPos = 50, balVel = 0, balDur = 3000;
+        function setupBalance(effSpeed) {
+            document.getElementById('mechanic-title').textContent = '14. BALANCE BEAM';
+            document.getElementById('control-hint').textContent = 'Tekan A (Kiri) & D (Kanan) agar bola tidak keluar zona hijau!';
+            balPos = 50;
+            balVel = (Math.random() < 0.5 ? -1 : 1) * 26 * effSpeed;
+            balDur = Math.max(2200, 3200 / effSpeed);
+            roundStartTime = performance.now(); lastFrameTime = roundStartTime;
+            animFrameId = requestAnimationFrame(loopBalance);
+        }
+        function loopBalance(now) {
+            if (!isPlaying || roundProcessed) return;
+            const dt = (now - lastFrameTime) / 1000; lastFrameTime = now;
+            balPos += balVel * dt;
+            document.getElementById('bal-ball').style.left = balPos + '%';
+            const p = (now - roundStartTime) / balDur;
+            document.getElementById('bal-timer-fill').style.width = `${Math.max(0, (1 - p) * 100)}%`;
+            if (balPos < 30 || balPos > 70) handleFail('JATUH / HILANG KESEIMBANGAN!');
+            else if (p >= 1) handleSuccess('BALANCED!', 180, 'var(--success)');
+            else animFrameId = requestAnimationFrame(loopBalance);
+        }
+        function nudgeBalance(delta) {
+            if (roundProcessed) return;
+            balPos += delta;
+            balVel = -balVel * 0.85;
+            playTone(500, 'sine', 0.06, 0.05);
+        }
+
+        /* OUTCOME HANDLERS */
+        function handleSuccess(label, basePts, color) {
+            roundProcessed = true;
+            clearTimers();
+            score += basePts + (combo * 10);
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+            updateHUD();
+            showFeedback(label, color);
+            playTone(880, 'triangle', 0.15, 0.12);
+            addTimer(nextRound, 360);
+        }
+
+        function handleFail(reason) {
+            roundProcessed = true;
+            clearTimers();
+            lives--;
+            combo = 0;
+            updateHUD();
+            showFeedback(reason, 'var(--danger)');
+            playTone(145, 'sawtooth', 0.28, 0.14);
+            const arena = document.getElementById('qte-arena');
+            arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+            if (lives <= 0) {
+                isPlaying = false;
+                addTimer(() => endGame(reason), 600);
+            } else addTimer(nextRound, 560);
+        }
+
+        function endGame(reason) {
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('neonStrike14High', highScore);
+                document.getElementById('menu-highscore').textContent = highScore;
+            }
+            document.getElementById('gameover-reason').textContent = reason;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-combo').textContent = maxCombo + 'x';
+            showScreen('gameover-screen');
+        }
+
+        /* GLOBAL KEYBOARD CONTROLS */
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || roundProcessed || e.repeat) return;
+            const key = e.code === 'Space' ? 'SPACE' : e.key.toUpperCase();
+
+            if (currentMechanic === 'SKILLCHECK' && key === 'SPACE') { e.preventDefault(); handleSkillCheckInput(); }
+            else if (currentMechanic === 'MASH' && key === 'SPACE') { e.preventDefault(); handleMashInput(); }
+            else if (currentMechanic === 'SLIDER' && key === 'SPACE') { e.preventDefault(); handleSliderInput(); }
+            else if (currentMechanic === 'HOLD' && key === 'SPACE') { e.preventDefault(); startHold(); }
+            else if (currentMechanic === 'TUG' && key === 'SPACE') { e.preventDefault(); handleTugInput(); }
+            else if (currentMechanic === 'REVERSE' && key === 'SPACE') { e.preventDefault(); handleReverseInput(); }
+            else if (currentMechanic === 'RHYTHM' && key === 'SPACE') { e.preventDefault(); handleRhythmInput(); }
+            else if (currentMechanic === 'RING' && ALL_KEYS.includes(key)) { e.preventDefault(); handleRingInput(key); }
+            else if (currentMechanic === 'SEQUENCE' && ALL_KEYS.includes(key)) { e.preventDefault(); handleSequenceInput(key); }
+            else if (currentMechanic === 'WHACK' && ALL_KEYS.includes(key)) { e.preventDefault(); handleWhackInput(key); }
+            else if (currentMechanic === 'SIMON' && ['1','2','3','4'].includes(key)) { e.preventDefault(); handleSimonClick(parseInt(key) - 1); }
+            else if (currentMechanic === 'MATH' && ['1','2','3'].includes(key)) { e.preventDefault(); handleMathInput(parseInt(key) - 1); }
+            else if (currentMechanic === 'DUAL' && (key === 'A' || key === 'L')) { e.preventDefault(); triggerDualClick(key); }
+            else if (currentMechanic === 'BALANCE') {
+                if (key === 'A') { e.preventDefault(); nudgeBalance(-12); }
+                if (key === 'D') { e.preventDefault(); nudgeBalance(12); }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (currentMechanic === 'HOLD' && e.code === 'Space') {
+                e.preventDefault();
+                releaseHold();
+            }
+        });
+    </script>
+</body>
+</html>
